@@ -2,6 +2,7 @@ import express from "express";
 
 import {
     createSubmission,
+    runCode,
     getMySubmissions,
     getSubmissionById,
 } from "../controllers/submissionController.js";
@@ -9,6 +10,12 @@ import {
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+router.post(
+    "/run",
+    protect,
+    runCode
+);
 
 router.post(
     "/",
