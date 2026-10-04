@@ -36,14 +36,6 @@ export const createSubmission = async (req, res) => {
         // console.log(problem);
         // console.log(problem.functionName);
 
-        const modifyProblem = {
-            functionName: problem.functionName,
-            parameters: problem.parameters,
-            returnType: problem.returnType
-        }
-
-        // console.log(modifyProblem);
-
         if (!problem) {
             return res.status(404).json({
                 success: false,
@@ -51,6 +43,13 @@ export const createSubmission = async (req, res) => {
             });
         }
 
+        const modifyProblem = {
+            functionName: problem.functionName,
+            parameters: problem.parameters,
+            returnType: problem.returnType
+        }
+
+        // console.log(modifyProblem);
         // 4. Create pending submission
         const submission =
             await Submission.create({
@@ -88,6 +87,21 @@ export const createSubmission = async (req, res) => {
             judgeResult.errorMessage;
 
         await submission.save();
+
+        req.user.totalSubmissions += 1;
+
+        if (judgeResult.status === "Accepted") {
+            const alreadySolved = req.user.solvedProblems.some(
+                (id) => id.toString() === problem._id.toString()
+            );
+
+            if (!alreadySolved) {
+                req.user.solvedProblems.push(problem._id);
+            }
+        }
+
+        await req.user.save();
+        
         // 7. Send result
         return res.status(201).json({
             success: true,
@@ -105,6 +119,69 @@ export const createSubmission = async (req, res) => {
             success: false,
             message:
                 "Failed to process submission",
+        });
+    }
+};
+
+export const runCode = async (req, res) => {
+    try {
+        const { problemId, code, language } = req.body;
+
+        if (!problemId || !code || !language) {
+            return res.status(400).json({
+                success: false,
+                message: "Problem ID, code and language are required",
+            });
+        }
+
+        if (language !== "cpp") {
+            return res.status(400).json({
+                success: false,
+                message: "Currently only C++ is supported",
+            });
+        }
+
+        const problem = await Problem.findById(problemId);
+        if (!problem) {
+            return res.status(404).json({
+                success: false,
+                message: "Problem not found",
+            });
+        }
+
+        const modifyProblem = {
+            functionName: problem.functionName,
+            parameters: problem.parameters,
+            returnType: problem.returnType,
+        };
+
+        // Filter sample/public test cases (non-hidden, or first 2 test cases)
+        const sampleTestCases = problem.testCases?.filter((tc) => !tc.isHidden) || [];
+        const testCasesToRun = sampleTestCases.length > 0 ? sampleTestCases : problem.testCases.slice(0, 2);
+
+        const judgeResult = await judgeCppSubmission(
+            modifyProblem,
+            testCasesToRun,
+            code
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Code executed on sample test cases",
+            submission: {
+                status: judgeResult.status,
+                testCasesPassed: judgeResult.passedTestCases,
+                totalTestCases: judgeResult.totalTestCases,
+                executionTime: judgeResult.executionTime,
+                errorMessage: judgeResult.errorMessage,
+                isRunOnly: true,
+            },
+        });
+    } catch (error) {
+        console.error("Run Code Error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to run code",
         });
     }
 };
