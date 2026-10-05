@@ -46,16 +46,28 @@ const Problem = () => {
         setLoading(true);
         setError("");
         const data = await problemApi.getProblemById(id);
+
         if (data.success && data.problem) {
           setProblem(data.problem);
           // Set starter code or generate C++ boilerplate template
-          if (data.problem.starterCode) {
-            setCode(data.problem.starterCode);
+          // console.log("data", data.problem);
+
+          if (data.problem.languages && data.problem.languages.length > 0) {
+            const cppConfig = data.problem.languages.find((lang) => lang.language === "cpp");
+            if (cppConfig) {
+              setCode(cppConfig.starterCode);
+              setLanguage("cpp");
+            } else {
+              const firstLanguage = data.problem.languages[0];
+
+              setLanguage(firstLanguage.language)
+              setCode(firstLanguage.starterCode);
+            }
           } else {
             const funcName = data.problem.functionName || "solution";
             const retType = data.problem.returnType || "int";
             setCode(
-              `#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nclass Solution {\npublic:\n    ${retType} ${funcName}() {\n        // Write your solution here\n        return 0;\n    }\n};\n`
+              `class Solution {\npublic:\n    ${retType} ${funcName}() {\n        // Write your solution here\n        return 0;\n    }\n};\n`
             );
           }
         }
@@ -93,9 +105,26 @@ const Problem = () => {
     }
   }, [activeLeftTab, id, isAuthenticated]);
 
+
+  const handleLanguageChange = (newLanguage) => {
+    setLanguage(newLanguage);
+
+    const languageConfig = problem?.languages?.find(
+      (lang) => lang.language === newLanguage
+    );
+
+    if (languageConfig?.starterCode) {
+      setCode(languageConfig.starterCode);
+    }
+  };
+
   const handleResetCode = () => {
-    if (problem?.starterCode) {
-      setCode(problem.starterCode);
+    const selectedLanguageConfig = problem?.languages?.find(
+      (lang) => lang.language === language
+    );
+
+    if (selectedLanguageConfig?.starterCode) {
+      setCode(selectedLanguageConfig.starterCode);
     }
   };
 
@@ -260,11 +289,10 @@ const Problem = () => {
           <div className="flex items-center gap-1 px-3 py-2 bg-[#21262d] border-b border-[#30363d]">
             <button
               onClick={() => setActiveLeftTab("description")}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeLeftTab === "description"
-                  ? "bg-[#161b22] text-orange-400 shadow-sm"
-                  : "text-gray-400 hover:text-white"
-              }`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeLeftTab === "description"
+                ? "bg-[#161b22] text-orange-400 shadow-sm"
+                : "text-gray-400 hover:text-white"
+                }`}
             >
               <FileText className="w-3.5 h-3.5" />
               Description
@@ -272,11 +300,10 @@ const Problem = () => {
 
             <button
               onClick={() => setActiveLeftTab("submissions")}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                activeLeftTab === "submissions"
-                  ? "bg-[#161b22] text-orange-400 shadow-sm"
-                  : "text-gray-400 hover:text-white"
-              }`}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeLeftTab === "submissions"
+                ? "bg-[#161b22] text-orange-400 shadow-sm"
+                : "text-gray-400 hover:text-white"
+                }`}
             >
               <History className="w-3.5 h-3.5" />
               My Submissions
@@ -376,9 +403,8 @@ const Problem = () => {
                         )}
                         <div>
                           <span
-                            className={`font-bold ${
-                              sub.status === "Accepted" ? "text-emerald-400" : "text-rose-400"
-                            }`}
+                            className={`font-bold ${sub.status === "Accepted" ? "text-emerald-400" : "text-rose-400"
+                              }`}
                           >
                             {sub.status}
                           </span>
@@ -416,7 +442,7 @@ const Problem = () => {
               code={code}
               onChange={setCode}
               language={language}
-              onLanguageChange={setLanguage}
+              onLanguageChange={handleLanguageChange}
               onResetCode={handleResetCode}
             />
           </div>
@@ -427,21 +453,19 @@ const Problem = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setActiveBottomTab("testcases")}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    activeBottomTab === "testcases"
-                      ? "bg-[#21262d] text-orange-400"
-                      : "text-gray-400 hover:text-white"
-                  }`}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${activeBottomTab === "testcases"
+                    ? "bg-[#21262d] text-orange-400"
+                    : "text-gray-400 hover:text-white"
+                    }`}
                 >
                   Example Test Cases
                 </button>
                 <button
                   onClick={() => setActiveBottomTab("result")}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
-                    activeBottomTab === "result"
-                      ? "bg-[#21262d] text-orange-400"
-                      : "text-gray-400 hover:text-white"
-                  }`}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${activeBottomTab === "result"
+                    ? "bg-[#21262d] text-orange-400"
+                    : "text-gray-400 hover:text-white"
+                    }`}
                 >
                   Judge Feedback
                 </button>
