@@ -22,13 +22,13 @@ export const createSubmission = async (req, res) => {
         }
 
         // 2. Currently only C++ judge
-        if (language !== "cpp") {
-            return res.status(400).json({
-                success: false,
-                message:
-                    "Currently only C++ is supported",
-            });
-        }
+        // if (language !== "cpp") {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message:
+        //             "Currently only C++ is supported",
+        //     });
+        // }
 
         // 3. Find problem
         const problem =
@@ -101,7 +101,6 @@ export const createSubmission = async (req, res) => {
         }
 
         await req.user.save();
-        
         // 7. Send result
         return res.status(201).json({
             success: true,
@@ -127,6 +126,7 @@ export const runCode = async (req, res) => {
     try {
         const { problemId, code, language } = req.body;
 
+        // 1. Validate request
         if (!problemId || !code || !language) {
             return res.status(400).json({
                 success: false,
@@ -134,14 +134,9 @@ export const runCode = async (req, res) => {
             });
         }
 
-        if (language !== "cpp") {
-            return res.status(400).json({
-                success: false,
-                message: "Currently only C++ is supported",
-            });
-        }
-
+        // 2. Find problem
         const problem = await Problem.findById(problemId);
+
         if (!problem) {
             return res.status(404).json({
                 success: false,
@@ -149,22 +144,52 @@ export const runCode = async (req, res) => {
             });
         }
 
+        // 3. Find language configuration
+        const languageConfig = problem.languages.find(
+            (lang) => lang.language === language
+        );
+
+        if (!languageConfig) {
+            return res.status(400).json({
+                success: false,
+                message: `Language '${language}' is not supported for this problem`,
+            });
+        }
+
+        // 4. Currently local judge supports C++ only
+        // if (language !== "cpp") {
+        //     return res.status(400).json({
+        //         success: false,
+        //         message: `Run Code currently supports only C++`,
+        //     });
+        // }
+
+        // 5. Build problem configuration for judge
         const modifyProblem = {
-            functionName: problem.functionName,
-            parameters: problem.parameters,
-            returnType: problem.returnType,
+            functionName: languageConfig.functionName,
+            parameters: languageConfig.parameters,
+            returnType: languageConfig.returnType,
         };
 
-        // Filter sample/public test cases (non-hidden, or first 2 test cases)
-        const sampleTestCases = problem.testCases?.filter((tc) => !tc.isHidden) || [];
-        const testCasesToRun = sampleTestCases.length > 0 ? sampleTestCases : problem.testCases.slice(0, 2);
+        console.log("Judge Problem Config:", modifyProblem);
 
+        // 6. Get sample/public test cases
+        const sampleTestCases =
+            problem.testCases?.filter((tc) => !tc.isHidden) || [];
+
+        const testCasesToRun =
+            sampleTestCases.length > 0
+                ? sampleTestCases
+                : problem.testCases.slice(0, 2);
+
+        // 7. Run judge
         const judgeResult = await judgeCppSubmission(
             modifyProblem,
             testCasesToRun,
             code
         );
 
+        // 8. Send result
         return res.status(200).json({
             success: true,
             message: "Code executed on sample test cases",
@@ -177,8 +202,10 @@ export const runCode = async (req, res) => {
                 isRunOnly: true,
             },
         });
+
     } catch (error) {
         console.error("Run Code Error:", error);
+
         return res.status(500).json({
             success: false,
             message: "Failed to run code",
@@ -240,4 +267,4 @@ export const getSubmissionById = async (req, res) => {
             message: "Failed to fetch submission",
         });
     }
-};
+}
