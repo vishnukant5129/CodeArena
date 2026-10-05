@@ -1,5 +1,10 @@
 import mongoose from "mongoose";
 
+
+// ======================================================
+// TEST CASE
+// ======================================================
+
 const testCaseSchema = new mongoose.Schema(
     {
         input: {
@@ -21,6 +26,11 @@ const testCaseSchema = new mongoose.Schema(
         _id: false,
     }
 );
+
+
+// ======================================================
+// EXAMPLE
+// ======================================================
 
 const exampleSchema = new mongoose.Schema(
     {
@@ -44,6 +54,11 @@ const exampleSchema = new mongoose.Schema(
     }
 );
 
+
+// ======================================================
+// PARAMETER
+// ======================================================
+
 const parameterSchema = new mongoose.Schema(
     {
         name: {
@@ -61,8 +76,81 @@ const parameterSchema = new mongoose.Schema(
     }
 );
 
+
+// ======================================================
+// LANGUAGE CONFIGURATION
+// ======================================================
+
+const languageConfigSchema = new mongoose.Schema(
+    {
+        // Example:
+        // cpp
+        // java
+        // python
+        // javascript
+
+        language: {
+            type: String,
+            required: true,
+            trim: true,
+            lowercase: true,
+        },
+
+        // Function / method name
+        functionName: {
+            type: String,
+            required: true,
+        },
+
+        // Parameters for this language
+        parameters: {
+            type: [parameterSchema],
+            default: [],
+        },
+
+        // Return type for this language
+        returnType: {
+            type: String,
+            required: true,
+        },
+
+        // Code shown in editor
+        starterCode: {
+            type: String,
+            required: true,
+        },
+
+        // Optional complete template
+        // Useful when different languages
+        // require different wrappers.
+        template: {
+            type: String,
+            default: "",
+        },
+
+        // Whether this language is currently enabled
+        enabled: {
+            type: Boolean,
+            default: true,
+        },
+    },
+    {
+        _id: false,
+    }
+);
+
+
+// ======================================================
+// PROBLEM SCHEMA
+// ======================================================
+
 const problemSchema = new mongoose.Schema(
     {
+
+        // ==================================================
+        // BASIC INFORMATION
+        // ==================================================
+
         title: {
             type: String,
             required: true,
@@ -98,57 +186,48 @@ const problemSchema = new mongoose.Schema(
             default: [],
         },
 
-        // =========================
-        // FUNCTION INFORMATION
-        // =========================
 
-        functionName: {
-            type: String,
-            required: true,
-        },
-
-        parameters: {
-            type: [parameterSchema],
-            default: [],
-        },
-
-        returnType: {
-            type: String,
-            required: true,
-        },
-
-        // =========================
+        // ==================================================
         // EXAMPLES
-        // =========================
+        // ==================================================
 
         examples: {
             type: [exampleSchema],
             default: [],
         },
 
-        // =========================
-        // HIDDEN / PUBLIC TEST CASES
-        // =========================
+
+        // ==================================================
+        // TEST CASES
+        // ==================================================
 
         testCases: {
             type: [testCaseSchema],
             default: [],
         },
 
-        // =========================
-        // STARTER CODE
-        // =========================
 
-        starterCode: {
-            type: String,
-            default: "",
+        // ==================================================
+        // SUPPORTED LANGUAGES
+        // ==================================================
+
+        languages: {
+            type: [languageConfigSchema],
+            default: [],
         },
+
     },
+
     {
         timestamps: true,
     }
 );
 
-const Problem = mongoose.model("Problem", problemSchema);
+
+const Problem = mongoose.model(
+    "Problem",
+    problemSchema
+);
+
 
 export default Problem;
