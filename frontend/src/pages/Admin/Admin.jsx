@@ -24,6 +24,9 @@ const Admin = () => {
   const [starterCode, setStarterCode] = useState(
     `#include <iostream>\n#include <vector>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        // Your code here\n        return {};\n    }\n};`
   );
+  const [javaStarterCode, setJavaStarterCode] = useState(
+    `import java.util.*;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        // Your Java code here\n        return new int[]{};\n    }\n}`
+  );
   const [testCasesInput, setTestCasesInput] = useState(
     `[\n  {"input": "[2, 7, 11, 15], 9", "expectedOutput": "[0, 1]", "isHidden": false}\n]`
   );
@@ -76,6 +79,27 @@ const Admin = () => {
 
     const tags = tagsInput.split(",").map((t) => t.trim()).filter(Boolean);
 
+    const defaultJavaReturnType = returnType === "vector<int>" ? "int[]" : returnType;
+
+    const languagesConfig = [
+      {
+        language: "cpp",
+        functionName,
+        parameters: [],
+        returnType,
+        starterCode,
+        enabled: true,
+      },
+      {
+        language: "java",
+        functionName,
+        parameters: [],
+        returnType: defaultJavaReturnType,
+        starterCode: javaStarterCode,
+        enabled: true,
+      },
+    ];
+
     try {
       setActionLoading(true);
       const res = await problemApi.createProblem({
@@ -87,11 +111,12 @@ const Admin = () => {
         functionName,
         returnType,
         starterCode,
+        languages: languagesConfig,
         testCases: parsedTestCases,
       });
 
       if (res.success) {
-        setMessage("Problem created successfully!");
+        setMessage("Problem created successfully with multi-language configurations!");
         setTitle("");
         setSlug("");
         setDescription("");
@@ -260,14 +285,26 @@ const Admin = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-gray-300 mb-1">Starter Code Template</label>
-              <textarea
-                rows={5}
-                value={starterCode}
-                onChange={(e) => setStarterCode(e.target.value)}
-                className="w-full px-3 py-2 bg-[#0d1117] text-emerald-400 font-mono text-xs rounded-xl border border-[#30363d]"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-300 mb-1">C++ Starter Code Template</label>
+                <textarea
+                  rows={5}
+                  value={starterCode}
+                  onChange={(e) => setStarterCode(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#0d1117] text-emerald-400 font-mono text-xs rounded-xl border border-[#30363d]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-300 mb-1">Java Starter Code Template</label>
+                <textarea
+                  rows={5}
+                  value={javaStarterCode}
+                  onChange={(e) => setJavaStarterCode(e.target.value)}
+                  className="w-full px-3 py-2 bg-[#0d1117] text-teal-400 font-mono text-xs rounded-xl border border-[#30363d]"
+                />
+              </div>
             </div>
 
             <div>

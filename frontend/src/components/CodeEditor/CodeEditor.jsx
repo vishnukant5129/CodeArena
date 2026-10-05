@@ -8,14 +8,22 @@ const CodeEditor = ({
   language = "cpp",
   onLanguageChange,
   onResetCode,
+  availableLanguages = [],
   theme = "vs-dark",
 }) => {
-  const languageOptions = [
-    { value: "cpp", label: "C++ (GCC 11)" , },
-    // { value: "javascript", label: "JavaScript (Node.js)" },
-    // { value: "python", label: "Python 3" },
+  const defaultLanguageOptions = [
+    { value: "cpp", label: "C++ (GCC 11)" },
     { value: "java", label: "Java 17" },
+    { value: "python", label: "Python 3" },
+    { value: "javascript", label: "JavaScript (Node.js)" },
   ];
+
+  const languageOptions =
+    availableLanguages && availableLanguages.length > 0
+      ? defaultLanguageOptions.filter((opt) =>
+          availableLanguages.map((l) => (typeof l === "string" ? l : l.language)).includes(opt.value)
+        )
+      : defaultLanguageOptions.filter((opt) => opt.value === "cpp" || opt.value === "java");
 
   return (
     <div className="flex flex-col h-full bg-[#161b22] rounded-xl border border-[#30363d] overflow-hidden shadow-xl">

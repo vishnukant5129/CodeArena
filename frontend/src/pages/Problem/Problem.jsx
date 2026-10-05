@@ -39,6 +39,17 @@ const Problem = () => {
   const [pastSubmissions, setPastSubmissions] = useState([]);
   const [fetchingSubmissions, setFetchingSubmissions] = useState(false);
 
+  const getDefaultStarterCode = (lang, funcName = "solution", retType = "int") => {
+    if (lang === "cpp") {
+      return `#include <iostream>\n#include <vector>\nusing namespace std;\n\nclass Solution {\npublic:\n    ${retType} ${funcName}() {\n        // Write your solution here\n        return {};\n    }\n};\n`;
+    }
+    if (lang === "java") {
+      const javaRetType = retType === "vector<int>" ? "int[]" : retType;
+      return `import java.util.*;\n\nclass Solution {\n    public ${javaRetType} ${funcName}() {\n        // Write your solution here\n        return new int[]{};\n    }\n}\n`;
+    }
+    return `// Write your ${lang} solution here\n`;
+  };
+
   // Fetch Problem Details
   useEffect(() => {
     const fetchProblemDetail = async () => {
@@ -49,8 +60,6 @@ const Problem = () => {
 
         if (data.success && data.problem) {
           setProblem(data.problem);
-          // Set starter code or generate C++ boilerplate template
-          // console.log("data", data.problem);
 
           if (data.problem.languages && data.problem.languages.length > 0) {
             const cppConfig = data.problem.languages.find((lang) => lang.language === "cpp");
@@ -59,15 +68,15 @@ const Problem = () => {
               setLanguage("cpp");
             } else {
               const firstLanguage = data.problem.languages[0];
-
-              setLanguage(firstLanguage.language)
+              setLanguage(firstLanguage.language);
               setCode(firstLanguage.starterCode);
             }
           } else {
             const funcName = data.problem.functionName || "solution";
             const retType = data.problem.returnType || "int";
+            setLanguage("cpp");
             setCode(
-              `class Solution {\npublic:\n    ${retType} ${funcName}() {\n        // Write your solution here\n        return 0;\n    }\n};\n`
+              data.problem.starterCode || getDefaultStarterCode("cpp", funcName, retType)
             );
           }
         }
@@ -105,7 +114,6 @@ const Problem = () => {
     }
   }, [activeLeftTab, id, isAuthenticated]);
 
-
   const handleLanguageChange = (newLanguage) => {
     setLanguage(newLanguage);
 
@@ -115,6 +123,16 @@ const Problem = () => {
 
     if (languageConfig?.starterCode) {
       setCode(languageConfig.starterCode);
+    } else if (problem?.starterCode && newLanguage === "cpp") {
+      setCode(problem.starterCode);
+    } else {
+      setCode(
+        getDefaultStarterCode(
+          newLanguage,
+          problem?.functionName || "solution",
+          problem?.returnType || "int"
+        )
+      );
     }
   };
 
@@ -125,6 +143,16 @@ const Problem = () => {
 
     if (selectedLanguageConfig?.starterCode) {
       setCode(selectedLanguageConfig.starterCode);
+    } else if (problem?.starterCode && language === "cpp") {
+      setCode(problem.starterCode);
+    } else {
+      setCode(
+        getDefaultStarterCode(
+          language,
+          problem?.functionName || "solution",
+          problem?.returnType || "int"
+        )
+      );
     }
   };
 
@@ -444,6 +472,7 @@ const Problem = () => {
               language={language}
               onLanguageChange={handleLanguageChange}
               onResetCode={handleResetCode}
+              availableLanguages={problem?.languages}
             />
           </div>
 
