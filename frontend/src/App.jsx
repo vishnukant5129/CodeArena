@@ -4,7 +4,7 @@ import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar/Navbar";
 import Home from "./pages/Home/Home";
 import Problems from "./pages/Problems/Problems";
-import Problem from "./pages/Problem/Problem";
+import Problem from "./pages/Problem/Problem.jsx";
 import Submissions from "./pages/Submissions/Submissions";
 import Profile from "./pages/Profile/Profile";
 import Login from "./pages/Login/Login";

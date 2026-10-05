@@ -200,26 +200,26 @@ const runCppCode = async (code) => {
         };
 
     }
-    finally {
+    // finally {
 
-        // Cleanup temporary files
-        try {
+    //     // Cleanup temporary files
+    //     try {
 
-            await fs.rm(tempDir, {
-                recursive: true,
-                force: true,
-                maxRetries: 5,
-                retryDelay: 200,
-            });
+    //         await fs.rm(tempDir, {
+    //             recursive: true,
+    //             force: true,
+    //             maxRetries: 5,
+    //             retryDelay: 200,
+    //         });
 
-        } catch (error) {
+    //     } catch (error) {
 
-            console.log(
-                "Cleanup warning:",
-                error.message
-            );
-        }
-    }
+    //         console.log(
+    //             "Cleanup warning:",
+    //             error.message
+    //         );
+    //     }
+    // }
 };
 
 export default runCppCode;

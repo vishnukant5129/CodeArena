@@ -1,6 +1,9 @@
 import generateCppWrapper from "./wrapperGenerator.js";
 import runCppCode from "./cppRunner.js";
 
+import generateJavaWrapper from "./generateJavaWrapper.js"
+import runJavaCode from "./javaRunner.js"
+
 const normalizeOutput = (output) => {
     if (Array.isArray(output)) {
         output = output.join(" ");
@@ -19,19 +22,46 @@ const normalizeOutput = (output) => {
 const judgeCppSubmission = async (
     problem,
     testCases,
-    code
+    code,
+    language
 ) => {
     let passedTestCases = 0;
     let totalExecutionTime = 0;
 
     for (const testCase of testCases) {
-        const cppCode = generateCppWrapper(
-            problem,
-            testCase,
-            code
-        );
+        const result = ""
+        // CPP 
+        if (language == 'cpp') {
+            const cppCode = generateCppWrapper(
+                problem,
+                testCase,
+                code
+            );
 
-        const result = await runCppCode(cppCode);
+
+            result = await runCppCode(cppCode);
+        }
+        // Java
+        if (language == 'java') {
+            const javaCode = generateJavaWrapper(
+                problem,
+                testCase,
+                code
+            );
+
+            result = await runJavaCode(javaCode);
+        }
+        // Python
+        if (language == 'python') {
+            const pythonCode = generatePythonWrapper(
+                problem,
+                testCase,
+                code
+            );
+
+            result = await runPythonCode(pythonCode);
+        }
+
 
         if (result.executionTime !== null) {
             totalExecutionTime += result.executionTime;

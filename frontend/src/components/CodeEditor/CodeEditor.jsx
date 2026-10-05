@@ -8,14 +8,22 @@ const CodeEditor = ({
   language = "cpp",
   onLanguageChange,
   onResetCode,
+  availableLanguages = [],
   theme = "vs-dark",
 }) => {
-  const languageOptions = [
+  const defaultLanguageOptions = [
     { value: "cpp", label: "C++ (GCC 11)" },
-    { value: "javascript", label: "JavaScript (Node.js)" },
-    { value: "python", label: "Python 3" },
     { value: "java", label: "Java 17" },
+    { value: "python", label: "Python 3" },
+    { value: "javascript", label: "JavaScript (Node.js)" },
   ];
+
+  const languageOptions =
+    availableLanguages && availableLanguages.length > 0
+      ? defaultLanguageOptions.filter((opt) =>
+          availableLanguages.map((l) => (typeof l === "string" ? l : l.language)).includes(opt.value)
+        )
+      : defaultLanguageOptions.filter((opt) => opt.value === "cpp" || opt.value === "java");
 
   return (
     <div className="flex flex-col h-full bg-[#161b22] rounded-xl border border-[#30363d] overflow-hidden shadow-xl">
@@ -39,11 +47,11 @@ const CodeEditor = ({
             ))}
           </select>
 
-          {language !== "cpp" && (
+          {/* {language !== "cpp" && (
             <span className="text-[11px] font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
-              Note: C++ is active in local backend judge
+              Note: C++,  is active in local backend judge
             </span>
-          )}
+          )} */}
         </div>
 
         <div className="flex items-center gap-2">
