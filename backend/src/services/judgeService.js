@@ -29,7 +29,7 @@ const judgeCppSubmission = async (
     let totalExecutionTime = 0;
 
     for (const testCase of testCases) {
-        const result = ""
+        let result = ""
         // CPP 
         if (language == 'cpp') {
             const cppCode = generateCppWrapper(

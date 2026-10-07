@@ -14,9 +14,6 @@ const runCppCode = async (code) => {
         `${crypto.randomUUID()}`
     );
 
-    console.log("root dir:", process.cwd());
-    console.log("temp dir:", tempDir);
-
     const sourceFile = path.join(
         tempDir,
         "main.cpp"
@@ -26,7 +23,6 @@ const runCppCode = async (code) => {
         tempDir,
         "main.exe"
     );
-    console.log(executableFile);
 
     try {
         // 1. Create temporary directory
