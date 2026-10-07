@@ -17,8 +17,9 @@ const runJavaCode = async (code) => {
     // ==========================================
 
     const tempDir = path.join(
-        os.tmpdir(),
-        `veetcode - java - ${ crypto.randomUUID() } `
+        process.cwd(),
+        "temp",
+        `${crypto.randomUUID()}`
     );
 
     const sourceFile = path.join(
@@ -298,7 +299,7 @@ const runJavaCode = async (code) => {
 
                                     error:
                                         stderr.trim() ||
-                                        `Process exited with code ${ exitCode } `,
+                                        `Process exited with code ${exitCode} `,
 
                                     executionTime:
                                         Number(
@@ -314,15 +315,7 @@ const runJavaCode = async (code) => {
                 }
             );
 
-
-        console.log(
-            "Java execution result:",
-            result
-        );
-
-
         return result;
-
 
     } catch (error) {
 

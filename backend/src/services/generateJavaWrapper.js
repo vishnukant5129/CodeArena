@@ -1,49 +1,41 @@
 // src/services/javaWrapperGenerator.js
 
 /**
- * Generate a complete Java program from:
+ * Java Wrapper Generator
  *
- * problem  -> Problem document from MongoDB
- * testCase -> One test case from problem.testCases
- * userCode -> Code written by the user
+ * Supports user code in both formats:
  *
- * The user only submits the function body.
- *
- * This function generates:
- *
- * import statements
+ * 1. Complete Solution class:
  *
  * class Solution {
- *
- *     public:
- *         returnType functionName(parameters) {
- *
- *             USER CODE
- *
- *         }
- * }
- *
- * public class Main {
- *
- *     public static void main(String[] args) {
- *
- *         test case input
- *         call function
- *         print result
- *
+ *     public int[] productExceptSelf(int[] nums) {
+ *         ...
  *     }
  * }
+ *
+ * 2. Only method body:
+ *
+ * int n = nums.length;
+ * ...
+ * return ans;
+ *
+ * The generator creates:
+ *
+ * imports
+ * Solution class
+ * Main class
+ * test case input
+ * function call
+ * output
  */
-
 
 export default function generateJavaWrapper(
     problem,
     testCase,
     userCode
 ) {
-
     // ==========================================
-    // 1. Basic validation
+    // 1. Validation
     // ==========================================
 
     if (!problem) {
@@ -66,19 +58,14 @@ export default function generateJavaWrapper(
         throw new Error("Problem returnType is missing");
     }
 
-
     // ==========================================
-    // 2. Extract problem information
+    // 2. Problem information
     // ==========================================
 
     const functionName = problem.functionName;
-
     const returnType = problem.returnType;
-
     const parameters = problem.parameters || [];
-
     const input = testCase.input;
-
 
     // ==========================================
     // 3. Generate function parameters
@@ -86,58 +73,56 @@ export default function generateJavaWrapper(
 
     const functionParameters = parameters
         .map((parameter) => {
-
             const { name, type } = parameter;
 
             return `${type} ${name}`;
-
         })
         .join(", ");
 
-
     // ==========================================
-    // 4. Generate test case variable declarations
-    // ==========================================
-
-    const inputCode =
-        generateInputCode(
-            parameters,
-            input
-        );
-
-
-    // ==========================================
-    // 5. Generate output code
+    // 4. Generate test input
     // ==========================================
 
-    const outputCode =
-        generateOutputCode(returnType);
-
+    const inputCode = generateInputCode(
+        parameters,
+        input
+    );
 
     // ==========================================
-    // 6. Generate complete Java program
+    // 5. Generate output
+    // ==========================================
+
+    const outputCode = generateOutputCode(
+        returnType
+    );
+
+    // ==========================================
+    // 6. Clean user code
+    // ==========================================
+
+    const cleanedUserCode = cleanUserCode(userCode);
+
+    // ==========================================
+    // 7. Generate Solution class
+    // ==========================================
+
+    const solutionClass = generateSolutionClass({
+        userCode: cleanedUserCode,
+        returnType,
+        functionName,
+        functionParameters
+    });
+
+    // ==========================================
+    // 8. Generate complete Java program
     // ==========================================
 
     const javaCode = `
-
 import java.util.*;
 import java.lang.*;
 import java.io.*;
 
-
-// ==========================================
-// USER SOLUTION
-// ==========================================
-
-class Solution {
-
-    public ${returnType} ${functionName}(${functionParameters}) {
-
-        ${userCode}
-
-    }
-
-}
+${solutionClass}
 
 
 // ==========================================
@@ -154,13 +139,11 @@ public class Main {
 
         ${returnType} result =
             solution.${functionName}(${parameters
-                .map((parameter) => parameter.name)
-                .join(", ")});
+            .map((parameter) => parameter.name)
+            .join(", ")});
 
         ${outputCode}
-
     }
-
 }
 `;
 
@@ -169,12 +152,118 @@ public class Main {
 
 
 // ======================================================
-// Generate input variables
+// Clean User Code
 // ======================================================
 
-function generateInputCode(parameters, input) {
+function cleanUserCode(userCode) {
 
-    if (!input || typeof input !== "object") {
+    let code = userCode.trim();
+
+    // ------------------------------------------
+    // Remove markdown code fences
+    // ------------------------------------------
+
+    code = code.replace(/^```java\s*/i, "");
+    code = code.replace(/^```\s*/i, "");
+    code = code.replace(/\s*```$/i, "");
+
+    code = code.trim();
+
+    return code;
+}
+
+
+// ======================================================
+// Generate Solution Class
+// ======================================================
+
+function generateSolutionClass({
+    userCode,
+    returnType,
+    functionName,
+    functionParameters
+}) {
+
+    // ==========================================
+    // CASE 1
+    //
+    // User already provided:
+    //
+    // class Solution {
+    //     public int[] ...
+    // }
+    // ==========================================
+
+    if (
+        userCode.includes("class Solution")
+    ) {
+
+        return userCode;
+    }
+
+
+    // ==========================================
+    // CASE 2
+    //
+    // User provided complete method:
+    //
+    // public int[] productExceptSelf(...) {
+    //     ...
+    // }
+    // ==========================================
+
+    if (
+        userCode.includes(
+            `${functionName}(`
+        ) &&
+        userCode.includes("{") &&
+        userCode.includes("}")
+    ) {
+
+        return `
+class Solution {
+
+    ${userCode}
+
+}
+`.trim();
+    }
+
+
+    // ==========================================
+    // CASE 3
+    //
+    // User provided ONLY method body
+    // ==========================================
+
+    return `
+class Solution {
+
+    public ${returnType} ${functionName}(${functionParameters}) {
+
+        ${userCode}
+
+    }
+
+}
+`.trim();
+}
+
+
+// ======================================================
+// Generate Input Code
+// ======================================================
+
+function generateInputCode(
+    parameters,
+    input
+) {
+
+    if (
+        !input ||
+        typeof input !== "object" ||
+        Array.isArray(input)
+    ) {
         throw new Error(
             "Test case input must be an object"
         );
@@ -192,7 +281,6 @@ function generateInputCode(parameters, input) {
                 throw new Error(
                     `Missing input value for parameter: ${name}`
                 );
-
             }
 
             return generateVariableDeclaration(
@@ -200,14 +288,13 @@ function generateInputCode(parameters, input) {
                 type,
                 value
             );
-
         })
         .join("\n        ");
 }
 
 
 // ======================================================
-// Generate individual variable
+// Generate Variable Declaration
 // ======================================================
 
 function generateVariableDeclaration(
@@ -216,9 +303,9 @@ function generateVariableDeclaration(
     value
 ) {
 
-    // -----------------------------------------
+    // ==========================================
     // int
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "int") {
 
@@ -226,9 +313,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // long
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "long") {
 
@@ -236,9 +323,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // double
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "double") {
 
@@ -246,9 +333,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // float
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "float") {
 
@@ -256,9 +343,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // boolean
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "boolean") {
 
@@ -266,9 +353,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // String
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "String") {
 
@@ -276,9 +363,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // int[]
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "int[]") {
 
@@ -293,9 +380,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // long[]
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "long[]") {
 
@@ -310,9 +397,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // double[]
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "double[]") {
 
@@ -327,9 +414,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // float[]
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "float[]") {
 
@@ -344,9 +431,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
+    // ==========================================
     // String[]
-    // -----------------------------------------
+    // ==========================================
 
     if (type === "String[]") {
 
@@ -367,9 +454,9 @@ function generateVariableDeclaration(
     }
 
 
-    // -----------------------------------------
-    // Unsupported type
-    // -----------------------------------------
+    // ==========================================
+    // Unsupported
+    // ==========================================
 
     throw new Error(
         `Unsupported parameter type: ${type}`
@@ -378,86 +465,66 @@ function generateVariableDeclaration(
 
 
 // ======================================================
-// Format int array
+// Format int[]
 // ======================================================
 
 function formatIntArray(values) {
 
-    const formatted = values
-        .map((value) => value)
-        .join(", ");
-
-    return `{${formatted}}`;
+    return `{${values.join(", ")}}`;
 }
 
 
 // ======================================================
-// Format long array
+// Format long[]
 // ======================================================
 
 function formatLongArray(values) {
 
-    const formatted = values
+    return `{${values
         .map((value) => `${value}L`)
-        .join(", ");
-
-    return `{${formatted}}`;
+        .join(", ")}}`;
 }
 
 
 // ======================================================
-// Format double array
+// Format double[]
 // ======================================================
 
 function formatDoubleArray(values) {
 
-    const formatted = values
-        .map((value) => value)
-        .join(", ");
-
-    return `{${formatted}}`;
+    return `{${values.join(", ")}}`;
 }
 
 
 // ======================================================
-// Format float array
+// Format float[]
 // ======================================================
 
 function formatFloatArray(values) {
 
-    const formatted = values
+    return `{${values
         .map((value) => `${value}f`)
-        .join(", ");
-
-    return `{${formatted}}`;
+        .join(", ")}}`;
 }
 
 
 // ======================================================
-// Generate output code
+// Generate Output Code
 // ======================================================
 
 function generateOutputCode(returnType) {
 
-    // -----------------------------------------
-    // int[]
-    // -----------------------------------------
+    // ==========================================
+    // Arrays
+    // ==========================================
 
-    if (returnType === "int[]") {
-
-        return `
-        System.out.println(
-            Arrays.toString(result)
-        );
-        `;
-    }
-
-
-    // -----------------------------------------
-    // long[]
-    // -----------------------------------------
-
-    if (returnType === "long[]") {
+    if (
+        returnType === "int[]" ||
+        returnType === "long[]" ||
+        returnType === "double[]" ||
+        returnType === "float[]" ||
+        returnType === "String[]"
+    ) {
 
         return `
         System.out.println(
@@ -467,53 +534,18 @@ function generateOutputCode(returnType) {
     }
 
 
-    // -----------------------------------------
-    // double[]
-    // -----------------------------------------
+    // ==========================================
+    // Primitive / String
+    // ==========================================
 
-    if (returnType === "double[]") {
-
-        return `
-        System.out.println(
-            Arrays.toString(result)
-        );
-        `;
-    }
-
-
-    // -----------------------------------------
-    // float[]
-    // -----------------------------------------
-
-    if (returnType === "float[]") {
-
-        return `
-        System.out.println(
-            Arrays.toString(result)
-        );
-        `;
-    }
-
-
-    // -----------------------------------------
-    // String[]
-    // -----------------------------------------
-
-    if (returnType === "String[]") {
-
-        return `
-        System.out.println(
-            Arrays.toString(result)
-        );
-        `;
-    }
-
-
-    // -----------------------------------------
-    // String
-    // -----------------------------------------
-
-    if (returnType === "String") {
+    if (
+        returnType === "String" ||
+        returnType === "int" ||
+        returnType === "long" ||
+        returnType === "double" ||
+        returnType === "float" ||
+        returnType === "boolean"
+    ) {
 
         return `
         System.out.println(result);
@@ -521,69 +553,9 @@ function generateOutputCode(returnType) {
     }
 
 
-    // -----------------------------------------
-    // int
-    // -----------------------------------------
-
-    if (returnType === "int") {
-
-        return `
-        System.out.println(result);
-        `;
-    }
-
-
-    // -----------------------------------------
-    // long
-    // -----------------------------------------
-
-    if (returnType === "long") {
-
-        return `
-        System.out.println(result);
-        `;
-    }
-
-
-    // -----------------------------------------
-    // double
-    // -----------------------------------------
-
-    if (returnType === "double") {
-
-        return `
-        System.out.println(result);
-        `;
-    }
-
-
-    // -----------------------------------------
-    // float
-    // -----------------------------------------
-
-    if (returnType === "float") {
-
-        return `
-        System.out.println(result);
-        `;
-    }
-
-
-    // -----------------------------------------
-    // boolean
-    // -----------------------------------------
-
-    if (returnType === "boolean") {
-
-        return `
-        System.out.println(result);
-        `;
-    }
-
-
-    // -----------------------------------------
-    // Unsupported return type
-    // -----------------------------------------
+    // ==========================================
+    // Unsupported
+    // ==========================================
 
     throw new Error(
         `Unsupported return type: ${returnType}`
