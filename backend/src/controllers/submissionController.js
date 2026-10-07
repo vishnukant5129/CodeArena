@@ -79,8 +79,9 @@ export const createSubmission = async (req, res) => {
             judgeResult.totalTestCases;
 
         submission.executionTime =
-            judgeResult.executionTime;
-
+    Number.isFinite(judgeResult.executionTime)
+        ? judgeResult.executionTime
+        : 0;
         submission.errorMessage =
             judgeResult.errorMessage;
 
