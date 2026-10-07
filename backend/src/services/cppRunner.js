@@ -9,9 +9,13 @@ const execFileAsync = promisify(execFile);
 
 const runCppCode = async (code) => {
     const tempDir = path.join(
-        os.tmpdir(),
-        `veetcode-${crypto.randomUUID()}`
+        process.cwd(),
+        "temp",
+        `${crypto.randomUUID()}`
     );
+
+    console.log("root dir:", process.cwd());
+    console.log("temp dir:", tempDir);
 
     const sourceFile = path.join(
         tempDir,
@@ -22,6 +26,7 @@ const runCppCode = async (code) => {
         tempDir,
         "main.exe"
     );
+    console.log(executableFile);
 
     try {
         // 1. Create temporary directory
@@ -200,26 +205,26 @@ const runCppCode = async (code) => {
         };
 
     }
-    // finally {
+    finally {
 
-    //     // Cleanup temporary files
-    //     try {
+        // Cleanup temporary files
+        try {
 
-    //         await fs.rm(tempDir, {
-    //             recursive: true,
-    //             force: true,
-    //             maxRetries: 5,
-    //             retryDelay: 200,
-    //         });
+            await fs.rm(tempDir, {
+                recursive: true,
+                force: true,
+                maxRetries: 5,
+                retryDelay: 200,
+            });
 
-    //     } catch (error) {
+        } catch (error) {
 
-    //         console.log(
-    //             "Cleanup warning:",
-    //             error.message
-    //         );
-    //     }
-    // }
+            console.log(
+                "Cleanup warning:",
+                error.message
+            );
+        }
+    }
 };
 
 export default runCppCode;

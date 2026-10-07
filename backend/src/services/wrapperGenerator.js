@@ -1,36 +1,41 @@
-// src/services/wrapperGenerator.js
-
 /**
  * Generate a complete C++ program from:
  *
- * problem   -> Problem document from MongoDB
- * testCase  -> One test case from problem.testCases
- * userCode  -> Code written by the user
+ * problem  -> Problem configuration
+ * testCase -> One test case
+ * userCode -> COMPLETE class Solution submitted by user
  *
- * The user only submits the function body.
- * This function generates:
- *
- * #include ...
- * using namespace std;
+ * Example userCode:
  *
  * class Solution {
  * public:
- *     returnType functionName(parameters) {
- *         USER CODE
+ *     bool isPalindrome(int x) {
+ *         return true;
  *     }
  * };
  *
+ * Generated program:
+ *
+ * #include ...
+ *
+ * USER CODE
+ *
  * int main() {
  *     test case input
+ *     Solution solution;
  *     call function
  *     print result
  * }
  */
 
-export default function generateCppWrapper(problem, testCase, userCode) {
-    // -----------------------------------------
-    // 1. Basic validation
-    // -----------------------------------------
+export default function generateCppWrapper(
+    problem,
+    testCase,
+    userCode
+) {
+    // ==========================================
+    // 1. VALIDATION
+    // ==========================================
 
     if (!problem) {
         throw new Error("Problem is required");
@@ -52,64 +57,52 @@ export default function generateCppWrapper(problem, testCase, userCode) {
         throw new Error("Problem returnType is missing");
     }
 
-    // console.log("problem", problem)
-    // console.log("testCase", testCase)
-    // console.log("userCode", userCode)
-    // -----------------------------------------
-    // 2. Extract problem information
-    // -----------------------------------------
+    // ==========================================
+    // 2. EXTRACT PROBLEM INFORMATION
+    // ==========================================
 
     const functionName = problem.functionName;
-
     const returnType = problem.returnType;
-
     const parameters = problem.parameters || [];
 
     const input = testCase.input;
 
-    // -----------------------------------------
-    // 3. Generate function parameters
-    // -----------------------------------------
+    // ==========================================
+    // 3. BASIC USER CODE VALIDATION
+    // ==========================================
 
-    const functionParameters = parameters
-        .map((parameter) => {
-            const { name, type } = parameter;
+    if (!userCode.includes("class Solution")) {
+        throw new Error(
+            "Invalid C++ submission: class Solution is required"
+        );
+    }
 
-            // vector<int> parameters
-            if (type === "vector<int>") {
-                return `vector<int>& ${name}`;
-            }
+    // ==========================================
+    // 4. GENERATE INPUT VARIABLES
+    // ==========================================
 
-            // string parameters
-            if (type === "string") {
-                return `string& ${name}`;
-            }
+    const inputCode = generateInputCode(
+        parameters,
+        input
+    );
 
-            // vector<string>
-            if (type === "vector<string>") {
-                return `vector<string>& ${name}`;
-            }
+    // ==========================================
+    // 5. GENERATE FUNCTION CALL ARGUMENTS
+    // ==========================================
 
-            // Normal primitive types
-            return `${type} ${name}`;
-        })
+    const functionArguments = parameters
+        .map((parameter) => parameter.name)
         .join(", ");
 
-    // -----------------------------------------
-    // 4. Generate test case variable declarations
-    // -----------------------------------------
-
-    const inputCode = generateInputCode(parameters, input);
-
-    // -----------------------------------------
-    // 5. Generate output code
-    // -----------------------------------------
+    // ==========================================
+    // 6. GENERATE OUTPUT CODE
+    // ==========================================
 
     const outputCode = generateOutputCode(returnType);
 
-    // -----------------------------------------
-    // 6. Generate complete C++ program
-    // -----------------------------------------
+    // ==========================================
+    // 7. GENERATE COMPLETE C++ PROGRAM
+    // ==========================================
 
     const cppCode = `
 #include <iostream>
@@ -128,17 +121,7 @@ using namespace std;
 // USER SOLUTION
 // ==========================================
 
-class Solution {
-
-public:
-
-    ${returnType} ${functionName}(${functionParameters}) {
-
-        ${userCode}
-
-    }
-
-};
+${userCode}
 
 
 // ==========================================
@@ -152,9 +135,7 @@ int main() {
     Solution solution;
 
     ${returnType} result =
-        solution.${functionName}(${parameters
-            .map((parameter) => parameter.name)
-            .join(", ")});
+        solution.${functionName}(${functionArguments});
 
     ${outputCode}
 
@@ -171,12 +152,16 @@ int main() {
 // ======================================================
 
 function generateInputCode(parameters, input) {
+
     if (!input || typeof input !== "object") {
-        throw new Error("Test case input must be an object");
+        throw new Error(
+            "Test case input must be an object"
+        );
     }
 
     return parameters
         .map((parameter) => {
+
             const { name, type } = parameter;
 
             const value = input[name];
@@ -201,7 +186,11 @@ function generateInputCode(parameters, input) {
 // Generate individual variable
 // ======================================================
 
-function generateVariableDeclaration(name, type, value) {
+function generateVariableDeclaration(
+    name,
+    type,
+    value
+) {
 
     // -----------------------------------------
     // int
@@ -211,6 +200,7 @@ function generateVariableDeclaration(name, type, value) {
         return `int ${name} = ${value};`;
     }
 
+
     // -----------------------------------------
     // long long
     // -----------------------------------------
@@ -218,6 +208,7 @@ function generateVariableDeclaration(name, type, value) {
     if (type === "long long") {
         return `long long ${name} = ${value}LL;`;
     }
+
 
     // -----------------------------------------
     // double
@@ -227,6 +218,7 @@ function generateVariableDeclaration(name, type, value) {
         return `double ${name} = ${value};`;
     }
 
+
     // -----------------------------------------
     // float
     // -----------------------------------------
@@ -235,6 +227,7 @@ function generateVariableDeclaration(name, type, value) {
         return `float ${name} = ${value};`;
     }
 
+
     // -----------------------------------------
     // string
     // -----------------------------------------
@@ -242,6 +235,7 @@ function generateVariableDeclaration(name, type, value) {
     if (type === "string") {
         return `string ${name} = ${JSON.stringify(value)};`;
     }
+
 
     // -----------------------------------------
     // vector<int>
@@ -257,6 +251,7 @@ function generateVariableDeclaration(name, type, value) {
 
         return `vector<int> ${name} = ${formatVector(value)};`;
     }
+
 
     // -----------------------------------------
     // vector<long long>
@@ -276,6 +271,7 @@ function generateVariableDeclaration(name, type, value) {
         )};`;
     }
 
+
     // -----------------------------------------
     // vector<double>
     // -----------------------------------------
@@ -290,6 +286,7 @@ function generateVariableDeclaration(name, type, value) {
 
         return `vector<double> ${name} = ${formatVector(value)};`;
     }
+
 
     // -----------------------------------------
     // vector<string>
@@ -310,6 +307,7 @@ function generateVariableDeclaration(name, type, value) {
         return `vector<string> ${name} = {${formatted}};`;
     }
 
+
     // -----------------------------------------
     // Unsupported type
     // -----------------------------------------
@@ -324,10 +322,14 @@ function generateVariableDeclaration(name, type, value) {
 // Format vector
 // ======================================================
 
-function formatVector(values, longLong = false) {
+function formatVector(
+    values,
+    longLong = false
+) {
 
     const formatted = values
         .map((value) => {
+
             if (longLong) {
                 return `${value}LL`;
             }
@@ -366,6 +368,7 @@ function generateOutputCode(returnType) {
         `;
     }
 
+
     // -----------------------------------------
     // vector<long long>
     // -----------------------------------------
@@ -385,6 +388,7 @@ function generateOutputCode(returnType) {
     cout << endl;
         `;
     }
+
 
     // -----------------------------------------
     // vector<string>
@@ -406,6 +410,7 @@ function generateOutputCode(returnType) {
         `;
     }
 
+
     // -----------------------------------------
     // string
     // -----------------------------------------
@@ -416,6 +421,7 @@ function generateOutputCode(returnType) {
     cout << result << endl;
         `;
     }
+
 
     // -----------------------------------------
     // int
@@ -428,6 +434,7 @@ function generateOutputCode(returnType) {
         `;
     }
 
+
     // -----------------------------------------
     // long long
     // -----------------------------------------
@@ -438,6 +445,7 @@ function generateOutputCode(returnType) {
     cout << result << endl;
         `;
     }
+
 
     // -----------------------------------------
     // double
@@ -450,6 +458,7 @@ function generateOutputCode(returnType) {
         `;
     }
 
+
     // -----------------------------------------
     // float
     // -----------------------------------------
@@ -461,8 +470,24 @@ function generateOutputCode(returnType) {
         `;
     }
 
+
+    // -----------------------------------------
+    // bool
+    // -----------------------------------------
+
+    if (returnType === "bool") {
+
+        return `
+    cout << boolalpha << result << endl;
+        `;
+    }
+
+
+    // -----------------------------------------
+    // Unsupported return type
+    // -----------------------------------------
+
     throw new Error(
         `Unsupported return type: ${returnType}`
     );
 }
-
