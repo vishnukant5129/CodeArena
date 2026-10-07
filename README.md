@@ -1,23 +1,23 @@
 # 🚀 Project Development Roadmap
 
-यह project एक **LeetCode-like Coding Practice Platform** के रूप में बनाया जाएगा।
+This project will be built as a **LeetCode-like Coding Practice Platform**.
 
-हम project को एक साथ पूरा नहीं बनाएँगे।  
-हम इसे छोटे-छोटे **Targets** में divide करेंगे और हर Target को complete करके आगे बढ़ेंगे।
+We will not build the entire project at once.  
+We will divide the project into small **Targets** and move forward only after completing each Target.
 
 ---
 
 # 🎯 TARGET 0 — Research & Scope
 
-सबसे पहले coding शुरू नहीं करनी है।
+First, we should not start coding.
 
-इस stage का goal है:
+The goal of this stage is:
 
-> **हम क्या बना रहे हैं, क्यों बना रहे हैं और शुरुआत में क्या नहीं बनाएँगे — यह clear करना।**
+> **Clearly understand what we are building, why we are building it, and what we will not build initially.**
 
 ## Final Output
 
-Target 0 complete होने तक हमारे पास होना चाहिए:
+By the end of Target 0, we should have:
 
 1. Final Product Scope
 2. Pages
@@ -47,7 +47,7 @@ Stats / Streak / Activity
 
 ### Initial MVP
 
-पहले version में:
+In the first version:
 
 - Problems Page
 - Search
@@ -64,7 +64,7 @@ Stats / Streak / Activity
 - Activity
 - Streak
 
-### अभी नहीं बनाएँगे
+### We Will Not Build These Yet
 
 - Contests
 - Global Leaderboard
@@ -77,25 +77,25 @@ Stats / Streak / Activity
 - Recommendation System
 - Advanced Notifications
 
-पहले **core product** को properly बनाना है।
+First, we need to properly build the **core product**.
 
 ---
 
 # 🎯 TARGET 1 — Project Foundation
 
-अब actual coding शुरू होगी।
+Now actual coding will begin.
 
 ## Goal
 
-Frontend + Backend + Database properly connect करना।
+Properly connect Frontend + Backend + Database.
 
 ## Architecture
 
 ```text
 React
-  ↓
+ ↓
 Express API
-  ↓
+ ↓
 MongoDB
 ```
 
@@ -132,7 +132,7 @@ Use:
 
 ## First Test
 
-Frontend से:
+From the frontend:
 
 ```text
 GET /api/health
@@ -146,37 +146,37 @@ Backend response:
 }
 ```
 
-इसके बाद MongoDB connection test करना है।
+After this, we need to test the MongoDB connection.
 
-## Target Complete कब होगा?
+## When Will Target Be Complete?
 
-जब:
+When:
 
 ```text
 React
-  ↓
+ ↓
 Express
-  ↓
+ ↓
 MongoDB
 ```
 
-तीनों successfully communicate कर रहे हों।
+all three are successfully communicating with each other.
 
 ### Important Suggestion
 
-इस stage पर **Authentication मत बनाना।**
+At this stage, **do not build Authentication**.
 
-पहले architecture connection समझो।
+First, understand the architecture connection.
 
 ---
 
 # 🎯 TARGET 2 — Problem Data System
 
-अब project का सबसे important data आएगा:
+Now the most important data of the project will be added:
 
 > **Problems**
 
-MongoDB में `Problem` model बनाओ।
+Create a `Problem` model in MongoDB.
 
 ## Basic Problem Model
 
@@ -205,13 +205,13 @@ Example:
 
 ## Initial Data
 
-शुरुआत में:
+Initially:
 
 ```text
 20–30 Problems
 ```
 
-पहले manually JSON seed file से data डालो।
+First, manually insert the data using a JSON seed file.
 
 ```text
 problems.json
@@ -223,15 +223,15 @@ MongoDB
 
 ### Suggestion
 
-अभी Admin Panel मत बनाओ।
+Do not build an Admin Panel yet.
 
-पहले simple और controlled **seed system** रखो।
+Keep a simple and controlled **seed system** first.
 
 ---
 
 # 🎯 TARGET 3 — Problems Page
 
-अब frontend का पहला real page बनेगा।
+Now the first real frontend page will be built.
 
 ```text
 /problems
@@ -274,7 +274,7 @@ Problems List
 
 ## Target
 
-Database में 30 problems हैं:
+There are 30 problems in the database:
 
 ```text
 MongoDB
@@ -284,39 +284,39 @@ API
 Frontend
 ```
 
-और वही 30 problems frontend पर दिखाई देने चाहिए।
+The same 30 problems should be displayed on the frontend.
 
 ### Suggestion
 
-पहले beautiful UI बनाने की कोशिश मत करो।
+Do not try to make a beautiful UI first.
 
-पहले:
+First:
 
 > **Data correctly fetch → display**
 
-फिर UI polish करो।
+Then polish the UI.
 
 ---
 
 # 🎯 TARGET 4 — Search + Filters
 
-अब Problems Page intelligent बनेगा।
+Now the Problems Page will become intelligent.
 
 ## Search
 
-पहले:
+First:
 
 ```text
 Search: 42
-      ↓
+     ↓
 Problem #42
 ```
 
-Future में:
+In the future:
 
 ```text
 Search: two
-      ↓
+     ↓
 Two Sum
 ```
 
@@ -354,7 +354,7 @@ All Problems
 Frontend Filtering
 ```
 
-Small dataset के लिए यह आसान है।
+For a small dataset, this is easier.
 
 ### Option B — Backend Filtering
 
@@ -376,17 +376,17 @@ Frontend
 
 ### Recommendation
 
-पहले frontend filtering से concept समझ सकते हो।
+First, you can understand the concept using frontend filtering.
 
-उसके बाद backend filtering implement करो।
+After that, implement backend filtering.
 
-Eventually backend filtering बेहतर रहेगा क्योंकि future में problems हजारों हो सकती हैं।
+Eventually, backend filtering will be better because in the future there may be thousands of problems.
 
 ---
 
 # 🎯 TARGET 5 — Authentication
 
-अब system में **User** concept आएगा।
+Now the system will introduce the **User** concept.
 
 ## Features
 
@@ -441,23 +441,23 @@ Logged-in User
 
 ### Important Questions
 
-Authentication implement करते समय समझना है:
+While implementing Authentication, you need to understand:
 
-- Password hash क्यों?
-- Session/JWT क्यों?
-- Authentication क्या है?
-- Authorization क्या है?
-- दोनों में difference क्या है?
+- Why password hashing?
+- Why Session/JWT?
+- What is Authentication?
+- What is Authorization?
+- What is the difference between both?
 
-सिर्फ code copy नहीं करना है।
+Do not just copy the code.
 
 ---
 
 # 🎯 TARGET 6 — User Problem Status
 
-अब platform का actual progress system शुरू होगा।
+Now the actual progress system of the platform begins.
 
-हर user के लिए:
+For every user:
 
 ```text
 Problem #1 → Solved
@@ -467,28 +467,28 @@ Problem #3 → Solved
 
 ## Important Database Question
 
-क्या `Problem` document में status रखेंगे?
+Should we store status inside the `Problem` document?
 
-**नहीं।**
+**No.**
 
-क्योंकि:
+Because:
 
 ```text
 Vishnu → #1 Solved
 Rahul  → #1 Unsolved
 ```
 
-Status user-specific है।
+Status is user-specific.
 
-इसलिए अलग collection/model चाहिए।
+Therefore, we need a separate collection/model.
 
 ## Concept
 
 ```text
 User
-  +
+ +
 Problem
-  ↓
+ ↓
 UserProblemProgress
 ```
 
@@ -501,26 +501,24 @@ status
 solvedAt
 ```
 
-Future में:
+In the future:
 
 ```text
 attempts
 lastAttempt
 ```
 
-जैसी information भी add कर सकते हैं।
+and other information can also be added.
 
 ---
 
 # 🎯 TARGET 7 — Profile Page
 
-अब:
+Now build:
 
 ```text
 /profile
 ```
-
-बनाओ।
 
 ## Basic Profile
 
@@ -552,9 +550,9 @@ GET /api/users/me/problems
 GET /api/users/me/stats
 ```
 
-लेकिन शुरुआत में unnecessarily 3 APIs मत बनाओ।
+But initially, do not create 3 APIs unnecessarily.
 
-Simple endpoint से शुरू कर सकते हो:
+We can start with a simple endpoint:
 
 ```text
 GET /api/profile
@@ -570,13 +568,13 @@ Response:
 }
 ```
 
-जब system grow करे, तब APIs अलग कर सकते हो।
+As the system grows, we can separate the APIs.
 
 ---
 
 # 🎯 TARGET 8 — Analytics + Streak
 
-अब Profile ज्यादा useful बनेगा।
+Now the Profile will become more useful.
 
 ## Stats
 
@@ -607,7 +605,7 @@ Oct 3         1
 Oct 4         3
 ```
 
-फिर:
+Then:
 
 ```text
 Activity
@@ -629,11 +627,11 @@ Current Streak = 3
 
 ### Important Suggestion
 
-Streak calculation frontend में मत रखो।
+Do not keep streak calculation in the frontend.
 
-Backend/database से activity data निकालो और calculation backend/service layer में करो।
+Get activity data from the backend/database and perform the calculation in the backend/service layer.
 
-Frontend का काम:
+The frontend's job will be:
 
 ```text
 API Response
@@ -641,13 +639,13 @@ API Response
 Chart
 ```
 
-render करना होगा।
+to render it.
 
 ---
 
 # 🎯 TARGET 9 — Problem Detail
 
-अब user problem पर click करेगा।
+Now the user will click on a problem.
 
 ```text
 /problems/1
@@ -667,9 +665,9 @@ Constraints
 [Start Solving]
 ```
 
-अभी code execution नहीं होगा।
+There will be no code execution yet.
 
-सिर्फ problem को properly display करना है।
+Only display the problem properly.
 
 ## Target Flow
 
@@ -685,7 +683,7 @@ Problem Detail
 
 # 🚀 V1 COMPLETE
 
-Target 9 तक तुम्हारा platform एक complete usable **V1 Product** बन जाएगा।
+By Target 9, your platform will become a complete usable **V1 Product**.
 
 ```text
                 ┌───────────────┐
@@ -701,7 +699,7 @@ Target 9 तक तुम्हारा platform एक complete usable **V1 Pr
 User ─────────────→ Profile
                         │
                         ↓
-                 Solved Problems
+                Solved Problems
                         │
                         ↓
                 Stats / Streak
@@ -710,13 +708,13 @@ User ─────────────→ Profile
                      Chart
 ```
 
-इस point पर core product काम कर रहा होगा।
+At this point, the core product will be working.
 
 ---
 
 # 🎯 TARGET 10 — Code Editor
 
-अब actual coding functionality शुरू होगी।
+Now actual coding functionality will begin.
 
 Problem Page:
 
@@ -737,54 +735,52 @@ Problem Page:
 
 **Monaco Editor**
 
-पहले सिर्फ editor बनाओ।
+First, only build the editor.
 
-Code execution अभी नहीं।
+Code execution will not be implemented yet.
 
 ---
 
 # 🎯 TARGET 11 — Code Execution
 
-अब तुम्हारी previous CodeBox learning काम आएगी।
+Now your previous CodeBox learning will be useful.
 
 ## Architecture
 
 ```text
 React
-  ↓
+ ↓
 POST /run
-  ↓
+ ↓
 Backend
-  ↓
+ ↓
 Code Execution Service
-  ↓
+ ↓
 Output
-  ↓
+ ↓
 React
 ```
 
-लेकिन पहले simple version:
+But first, use a simple version:
 
 ```text
 Python
 ```
 
-के साथ शुरू करो।
-
-फिर:
+Then:
 
 ```text
 C++
 JavaScript
 ```
 
-add कर सकते हो।
+can be added.
 
 ### Important
 
-अपने Node server पर arbitrary user code directly execute मत करना।
+Do not directly execute arbitrary user code on your Node server.
 
-यहीं से:
+This is where concepts like:
 
 - Sandboxing
 - CodeBox
@@ -792,25 +788,25 @@ add कर सकते हो।
 - Resource Limits
 - Process Isolation
 
-जैसी concepts important होंगी।
+become important.
 
 ---
 
 # 🎯 TARGET 12 — Submission + Judge
 
-अब:
+Now:
 
 ```text
 Run
 ```
 
-और:
+and:
 
 ```text
 Submit
 ```
 
-अलग होंगे।
+will be different.
 
 ## Submission Architecture
 
@@ -844,50 +840,50 @@ Runtime Error
 Compilation Error
 ```
 
-इस stage पर तुम्हारा platform genuinely एक **coding judge** बनना शुरू करेगा।
+At this stage, your platform will genuinely start becoming a **coding judge**.
 
 ## Backend Audit Snapshot — 4 October 2026
 
-यह snapshot backend source code की समीक्षा पर आधारित है। इसे successful runtime test या production-readiness प्रमाण न समझें।
+This snapshot is based on a review of the backend source code. It should not be considered proof of successful runtime testing or production readiness.
 
-### अभी क्या मौजूद है
+### What Currently Exists
 
-- Express API में authentication, problem और submission routes mounted हैं।
-- MongoDB के लिए `User`, `Problem` और `Submission` Mongoose models मौजूद हैं।
-- Login JWT को HTTP-only cookie में रखता है; protected routes token verify करके user लोड करते हैं।
-- Problem create/update/delete routes पर authentication और admin-role check है।
-- Submission endpoint केवल C++ स्वीकार करता है, submission को पहले `Pending` के रूप में save करता है और judge पूरा होने पर उसका result save करके response देता है।
-- Judge हर test case के लिए C++ wrapper बनाता है, `g++` से C++17 program compile करता है और output को expected output से compare करता है।
-- Code में Accepted, Wrong Answer, Compilation Error, Runtime Error और Time Limit Exceeded के result paths हैं।
-- Runner temporary directory में source और executable रखकर cleanup करने की कोशिश करता है।
+- Authentication, problem, and submission routes are mounted in the Express API.
+- Mongoose models for `User`, `Problem`, and `Submission` exist for MongoDB.
+- Login stores the JWT in an HTTP-only cookie; protected routes verify the token and load the user.
+- Problem create/update/delete routes have authentication and admin-role checks.
+- The submission endpoint currently accepts only C++, saves the submission first as `Pending`, and saves the result after judging is completed before returning the response.
+- The judge creates a C++ wrapper for each test case, compiles the C++17 program using `g++`, and compares the output with the expected output.
+- The code has result paths for Accepted, Wrong Answer, Compilation Error, Runtime Error, and Time Limit Exceeded.
+- The runner stores the source and executable in a temporary directory and attempts cleanup.
 
-### अभी की वास्तविक सीमा
+### Current Real Limitations
 
-- Judging request के अंदर synchronous रूप से होता है; Redis/BullMQ queue और worker flow में connected नहीं हैं।
-- हर test case के लिए पूरा program अलग से compile होता है।
-- Native C++ server host पर sandbox के बिना चलता है। Timeout अकेले इस जोखिम को सुरक्षित नहीं बनाता; memory, process, filesystem, network और output-size limits भी लागू नहीं हैं।
-- Public problem-detail API पूरा problem document लौटाती है, जिसमें hidden test cases और expected outputs शामिल हो सकते हैं।
-- Password-reset endpoint raw reset token response में लौटा सकता है; production में token को सुरक्षित delivery channel से भेजना चाहिए, API response में नहीं।
-- Problem create/update controller function signature वाले जरूरी fields (`functionName`, `parameters`, `returnType`) को पूरा manage नहीं करता।
-- Submission controller problem के missing होने की जांच से पहले उसके fields पढ़ता है; इससे invalid problem ID पर अपेक्षित 404 के बजाय 500 हो सकता है।
-- `memoryUsed`, user submission statistics और solved-problem fields judge flow में update नहीं होते।
-- Rate-limit, validation और central error-middleware files खाली हैं; tests के लिए package test script भी नहीं है।
+- Judging happens synchronously inside the request; Redis/BullMQ queues and the worker flow are not connected.
+- The complete program is compiled separately for every test case.
+- Native C++ runs on the server host without sandboxing. Timeout alone does not make this safe; memory, process, filesystem, network, and output-size limits are also required.
+- The public problem-detail API may return the complete problem document, which can include hidden test cases and expected outputs.
+- The password-reset endpoint may return the raw reset token in the response; in production, the token should be delivered through a secure delivery channel instead of the API response.
+- The problem create/update controller does not fully manage the required function-signature fields (`functionName`, `parameters`, `returnType`).
+- The submission controller reads problem fields before checking whether the problem exists; this can cause an invalid problem ID to return a 500 instead of the expected 404.
+- `memoryUsed`, user submission statistics, and solved-problem fields are not updated in the judge flow.
+- Rate limiting, validation, and central error-middleware files are empty; there is also no test script in the package configuration.
 
-### अगले backend milestones
+### Next Backend Milestones
 
-1. **C++ sandbox और resource limits:** execution को isolated runner में रखें; CPU, memory, process, filesystem, network और output सीमित करें।
-2. **Hidden test protection:** public problem response से hidden cases और expected outputs हटाएँ।
-3. **Password reset सुरक्षा:** raw token response में न दें; सुरक्षित delivery और rate limiting जोड़ें।
-4. **Problem/submission validation:** judge metadata को admin API से manage करें, invalid IDs को सही status दें और empty test sets reject करें।
-5. **Automated judge tests और worker design:** real submission flow के regression tests जोड़ें; asynchronous judging चाहिए तो Redis/BullMQ को end-to-end जोड़ें।
+1. **C++ sandbox and resource limits:** Keep execution inside an isolated runner; limit CPU, memory, processes, filesystem, network, and output.
+2. **Hidden test protection:** Remove hidden test cases and expected outputs from the public problem response.
+3. **Password reset security:** Do not return the raw token in the response; add secure delivery and rate limiting.
+4. **Problem/submission validation:** Manage judge metadata through the admin API, correctly handle invalid IDs, and reject empty test sets.
+5. **Automated judge tests and worker design:** Add regression tests for the real submission flow; if asynchronous judging is required, connect Redis/BullMQ end-to-end.
 
-> **Done का अर्थ:** feature का code मौजूद होना पर्याप्त नहीं है। उसे route से database/judge तक integrate करें, tests से verify करें और untrusted code के लिए production safety अलग से साबित करें।
+> **Done means:** Having feature code is not enough. Integrate it from route to database/judge, verify it with tests, and separately prove production safety for untrusted code.
 
 ---
 
 # 🎯 TARGET 13 — Production
 
-सबसे आखिर में production concerns पर काम होगा।
+Finally, we will work on production concerns.
 
 ## Security
 
@@ -925,30 +921,30 @@ Production-ready Coding Platform
 
 # 🧭 Recommended Development Order
 
-| Target | काम | Priority |
-|---|---|---|
-| 0 | Research + Scope | 🔴 |
-| 1 | React + Express + MongoDB | 🔴 |
-| 2 | Problem Model + Seed Data | 🔴 |
-| 3 | Problems Page | 🔴 |
-| 4 | Search + Filters | 🔴 |
-| 5 | Authentication | 🔴 |
-| 6 | User Problem Status | 🔴 |
-| 7 | Profile | 🔴 |
-| 8 | Analytics + Streak | 🔴 |
-| 9 | Problem Details | 🟠 |
-| 10 | Monaco Editor | 🟠 |
-| 11 | Code Execution | 🟠 |
-| 12 | Judge + Submission | 🟠 |
-| 13 | Security + Deployment | 🟢 |
+| Target | Work                      | Priority |
+| ------ | ------------------------- | -------- |
+| 0      | Research + Scope          | 🔴        |
+| 1      | React + Express + MongoDB | 🔴        |
+| 2      | Problem Model + Seed Data | 🔴        |
+| 3      | Problems Page             | 🔴        |
+| 4      | Search + Filters          | 🔴        |
+| 5      | Authentication            | 🔴        |
+| 6      | User Problem Status       | 🔴        |
+| 7      | Profile                   | 🔴        |
+| 8      | Analytics + Streak        | 🔴        |
+| 9      | Problem Details           | 🟠        |
+| 10     | Monaco Editor             | 🟠        |
+| 11     | Code Execution            | 🟠        |
+| 12     | Judge + Submission        | 🟠        |
+| 13     | Security + Deployment     | 🟢        |
 
 ---
 
 # ⭐ Important Development Rules
 
-## 1. एक साथ पूरा project मत बनाना
+## 1. Do Not Build the Entire Project at Once
 
-### ❌ गलत
+### ❌ Wrong
 
 ```text
 React
@@ -964,7 +960,7 @@ Judge
 AI
 ```
 
-### ✅ सही
+### ✅ Correct
 
 ```text
 Target 1
@@ -982,13 +978,13 @@ Complete
 
 ---
 
-## 2. हर Target का Definition of Done रखो
+## 2. Keep a Definition of Done for Every Target
 
 Example:
 
 ### Target 3 — Problems Page
 
-जब तक:
+Until:
 
 ```text
 MongoDB
@@ -1000,19 +996,19 @@ React
 Problems List
 ```
 
-properly काम नहीं करता,
+works properly,
 
-**Target 3 complete नहीं माना जाएगा।**
+**Target 3 is not considered complete.**
 
 ---
 
-## 3. हर Target के बाद खुद को Explain करो
+## 3. Explain Yourself After Every Target
 
 Example:
 
-> `/api/problems` request आने पर क्या होता है?
+> What happens when a `/api/problems` request arrives?
 
-तुम्हें explain करना चाहिए:
+You should be able to explain:
 
 ```text
 Request
@@ -1028,68 +1024,66 @@ Response
 React
 ```
 
-यही process तुम्हारी:
+This process will strengthen your:
 
 - Backend understanding
 - System Design thinking
 - Debugging ability
 - Architecture understanding
 
-strong करेगा।
-
 ---
 
-## 4. अभी Microservices मत बनाना
+## 4. Do Not Build Microservices Yet
 
-पहला version:
+First version:
 
 ```text
 React
-   +
+  +
 Node / Express
-   +
+  +
 MongoDB
 ```
 
-बस।
+That's it.
 
-बाद में जरूरत आने पर:
+Later, when needed:
 
 ```text
 Redis
-   +
+  +
 Worker
-   +
+  +
 Code Execution Service
 ```
 
-add करेंगे।
+can be added.
 
 ---
 
-## 5. अभी 1000 Problems मत डालना
+## 5. Do Not Add 1000 Problems Yet
 
-Start:
+Start with:
 
 ```text
 20–30 Problems
 ```
 
-फिर:
+Then:
 
 ```text
 100+
 ```
 
-फिर जरूरत के हिसाब से बड़ा dataset।
+Then increase the dataset according to the requirements.
 
-पहले:
+First:
 
-> **System सही बनाओ, data quantity नहीं।**
+> **Build the system correctly, not the data quantity.**
 
 ---
 
-## 6. हर Target के साथ Git Commit करो
+## 6. Create a Git Commit After Every Target
 
 Examples:
 
@@ -1117,19 +1111,19 @@ feat: add problem filters
 feat: add authentication
 ```
 
-इससे GitHub repository का development history भी professional और understandable रहेगा।
+This will also make the development history of your GitHub repository professional and understandable.
 
 ---
 
 # 🔥 How We Will Work
 
-तुमने decide किया है:
+You have decided:
 
-> **"Main ek-ek karke target tod kar work karna chahta hoon."**
+> **"I want to work by breaking the project into targets one by one."**
 
-इसलिए हम भी exactly इसी approach से काम करेंगे।
+Therefore, we will follow exactly this approach.
 
-हम बिना जरूरत के आगे jump नहीं करेंगे।
+We will not jump ahead without a need.
 
 ## Current Sequence
 
@@ -1159,7 +1153,7 @@ Problems Page
 ...
 ```
 
-हर Target के लिए हम इस format में काम करेंगे:
+For every Target, we will work in this format:
 
 ```text
 1. Goal
@@ -1178,15 +1172,15 @@ Problems Page
 
 # 🎯 Final Vision
 
-पूरे project का final architecture धीरे-धीरे evolve होगा।
+The final architecture of the entire project will evolve gradually.
 
 ### Starting Architecture
 
 ```text
 React
-  ↓
+ ↓
 Express
-  ↓
+ ↓
 MongoDB
 ```
 
@@ -1207,13 +1201,13 @@ MongoDB
                             ↓
                       Code Execution
                             ↓
-                          Judge
+                           Judge
                             ↓
-                         Result
+                          Result
 ```
 
-लेकिन हम **starting architecture से ही शुरुआत करेंगे**।
+But we will **start with the starting architecture itself**.
 
 > **Build → Understand → Test → Complete → Move to Next Target**
 
-यही इस project का development principle रहेगा।
+This will be the development principle of this project.
