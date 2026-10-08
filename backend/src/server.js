@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 
@@ -19,6 +20,9 @@ const PORT = process.env.PORT || 5000;
 connectDB();
 
 // Middleware
+
+app.use(helmet());
+
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
