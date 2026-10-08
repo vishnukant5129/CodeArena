@@ -249,6 +249,13 @@ export const getSubmissionById = async (req, res) => {
     try {
         const { id } = req.params;
 
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid submission ID",
+            });
+        }
+
         const submission = await Submission.findOne({
             _id: id,
             user: req.user._id,
