@@ -1,7 +1,5 @@
 # 🚀 Project Development Roadmap
 
-This project will be built as a **LeetCode-like Coding Practice Platform**.
-
 We will not build the entire project at once.  
 We will divide the project into small **Targets** and move forward only after completing each Target.
 
