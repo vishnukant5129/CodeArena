@@ -1,4 +1,9 @@
+import mongoose from "mongoose";
 import Problem from "../models/Problem.js";
+
+// ======================================================
+// CREATE PROBLEM
+// ======================================================
 
 export const createProblem = async (req, res) => {
     try {
@@ -10,18 +15,9 @@ export const createProblem = async (req, res) => {
             tags,
             constraints,
             examples,
-            starterCode,
             testCases,
+            languages,
         } = req.body;
-
-        // Basic validation
-        if (!title || !slug || !description || !difficulty) {
-            return res.status(400).json({
-                success: false,
-                message:
-                    "Title, slug, description and difficulty are required",
-            });
-        }
 
         // Check duplicate slug
         const existingProblem = await Problem.findOne({ slug });
@@ -41,8 +37,8 @@ export const createProblem = async (req, res) => {
             tags,
             constraints,
             examples,
-            starterCode,
             testCases,
+            languages,
         });
 
         return res.status(201).json({
@@ -59,6 +55,10 @@ export const createProblem = async (req, res) => {
         });
     }
 };
+
+// ======================================================
+// GET ALL PROBLEMS
+// ======================================================
 
 export const getProblems = async (req, res) => {
     try {
@@ -83,9 +83,21 @@ export const getProblems = async (req, res) => {
     }
 };
 
+// ======================================================
+// GET PROBLEM BY ID
+// ======================================================
+
 export const getProblemById = async (req, res) => {
     try {
         const { id } = req.params;
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid problem ID",
+            });
+        }
 
         const problem = await Problem.findById(id);
 
@@ -110,9 +122,21 @@ export const getProblemById = async (req, res) => {
     }
 };
 
+// ======================================================
+// UPDATE PROBLEM
+// ======================================================
+
 export const updateProblem = async (req, res) => {
     try {
         const { id } = req.params;
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid problem ID",
+            });
+        }
 
         const problem = await Problem.findById(id);
 
@@ -131,20 +155,61 @@ export const updateProblem = async (req, res) => {
             tags,
             constraints,
             examples,
-            starterCode,
             testCases,
+            languages,
         } = req.body;
 
+        // Check duplicate slug if slug is being changed
+        if (slug !== undefined && slug !== problem.slug) {
+            const existingProblem = await Problem.findOne({
+                slug,
+                _id: { $ne: id },
+            });
+
+            if (existingProblem) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Problem with this slug already exists",
+                });
+            }
+        }
+
         // Update only fields that were provided
-        if (title !== undefined) problem.title = title;
-        if (slug !== undefined) problem.slug = slug;
-        if (description !== undefined) problem.description = description;
-        if (difficulty !== undefined) problem.difficulty = difficulty;
-        if (tags !== undefined) problem.tags = tags;
-        if (constraints !== undefined) problem.constraints = constraints;
-        if (examples !== undefined) problem.examples = examples;
-        if (starterCode !== undefined) problem.starterCode = starterCode;
-        if (testCases !== undefined) problem.testCases = testCases;
+        if (title !== undefined) {
+            problem.title = title;
+        }
+
+        if (slug !== undefined) {
+            problem.slug = slug;
+        }
+
+        if (description !== undefined) {
+            problem.description = description;
+        }
+
+        if (difficulty !== undefined) {
+            problem.difficulty = difficulty;
+        }
+
+        if (tags !== undefined) {
+            problem.tags = tags;
+        }
+
+        if (constraints !== undefined) {
+            problem.constraints = constraints;
+        }
+
+        if (examples !== undefined) {
+            problem.examples = examples;
+        }
+
+        if (testCases !== undefined) {
+            problem.testCases = testCases;
+        }
+
+        if (languages !== undefined) {
+            problem.languages = languages;
+        }
 
         await problem.save();
 
@@ -163,9 +228,21 @@ export const updateProblem = async (req, res) => {
     }
 };
 
+// ======================================================
+// DELETE PROBLEM
+// ======================================================
+
 export const deleteProblem = async (req, res) => {
     try {
         const { id } = req.params;
+
+        // Validate MongoDB ObjectId
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid problem ID",
+            });
+        }
 
         const problem = await Problem.findByIdAndDelete(id);
 

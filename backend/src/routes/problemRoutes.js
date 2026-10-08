@@ -11,12 +11,20 @@ import {
 import { protect } from "../middleware/authMiddleware.js";
 import { adminOnly } from "../middleware/adminMiddleware.js";
 
+import { validate } from "../middleware/validation.js";
+
+import {
+    createProblemSchema,
+    updateProblemSchema,
+} from "../validators/problemValidator.js";
+
 const router = express.Router();
 
 router.post(
     "/",
     protect,
     adminOnly,
+    validate(createProblemSchema),
     createProblem
 );
 
@@ -34,6 +42,7 @@ router.put(
     "/:id",
     protect,
     adminOnly,
+    validate(updateProblemSchema),
     updateProblem
 );
 
