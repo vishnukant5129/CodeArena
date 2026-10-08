@@ -6,6 +6,7 @@ import {
     getMySubmissions,
     getSubmissionById,
 } from "../controllers/submissionController.js";
+import { validateObjectId } from "../middleware/validateObjectId.js";
 
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -32,6 +33,7 @@ router.get(
 router.get(
     "/:id",
     protect,
+    validateObjectId("id"),
     getSubmissionById
 );
 

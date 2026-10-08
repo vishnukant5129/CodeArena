@@ -1,4 +1,5 @@
 import express from "express";
+import { validateObjectId } from "../middleware/validateObjectId.js";
 
 import {
     createProblem,
@@ -35,6 +36,7 @@ router.get(
 
 router.get(
     "/:id",
+    validateObjectId("id"),
     getProblemById
 );
 
@@ -42,6 +44,7 @@ router.put(
     "/:id",
     protect,
     adminOnly,
+    validateObjectId("id"),
     validate(updateProblemSchema),
     updateProblem
 );
