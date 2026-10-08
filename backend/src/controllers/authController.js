@@ -5,24 +5,10 @@ import {
     resetPassword,
 } from "../services/authService.js";
 
+// Register
 export const register = async (req, res) => {
     try {
         const { username, email, password } = req.body;
-
-        // Basic validation
-        if (!username || !email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Username, email and password are required",
-            });
-        }
-
-        if (password.length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must be at least 6 characters",
-            });
-        }
 
         const user = await registerUser({
             username,
@@ -30,7 +16,7 @@ export const register = async (req, res) => {
             password,
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "User registered successfully",
             user,
@@ -38,24 +24,17 @@ export const register = async (req, res) => {
     } catch (error) {
         console.error("Register Error:", error);
 
-        res.status(500).json({
+        return res.status(error.statusCode || 500).json({
             success: false,
             message: error.message || "Registration failed",
         });
     }
 };
 
+// Login
 export const login = async (req, res) => {
     try {
         const { email, password } = req.body;
-
-        // Basic validation
-        if (!email || !password) {
-            return res.status(400).json({
-                success: false,
-                message: "Email and password are required",
-            });
-        }
 
         const { user, token } = await loginUser({
             email,
@@ -87,6 +66,7 @@ export const login = async (req, res) => {
     }
 };
 
+// User Profile
 export const userProfile = async (req, res) => {
     return res.status(200).json({
         success: true,
@@ -96,16 +76,19 @@ export const userProfile = async (req, res) => {
             email: req.user.email,
             solvedProblems: req.user.solvedProblems,
             totalSubmissions: req.user.totalSubmissions,
-            role: req.user.role
+            role: req.user.role,
         },
     });
 };
 
+// Logout
 export const logout = async (req, res) => {
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.clearCookie("token", {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
     });
 
     return res.status(200).json({
@@ -114,16 +97,10 @@ export const logout = async (req, res) => {
     });
 };
 
+// Forgot Password
 export const forgotPasswordController = async (req, res) => {
     try {
         const { email } = req.body;
-
-        if (!email) {
-            return res.status(400).json({
-                success: false,
-                message: "Email is required",
-            });
-        }
 
         const resetToken = await forgotPassword(email);
 
@@ -136,31 +113,18 @@ export const forgotPasswordController = async (req, res) => {
     } catch (error) {
         console.error("Forgot Password Error:", error);
 
-        return res.status(500).json({
+        return res.status(error.statusCode || 500).json({
             success: false,
             message: "Something went wrong",
         });
     }
 };
 
+// Reset Password
 export const resetPasswordController = async (req, res) => {
     try {
         const { token } = req.params;
         const { newPassword } = req.body;
-
-        if (!newPassword) {
-            return res.status(400).json({
-                success: false,
-                message: "New password is required",
-            });
-        }
-
-        if (newPassword.length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must be at least 6 characters",
-            });
-        }
 
         await resetPassword(token, newPassword);
 

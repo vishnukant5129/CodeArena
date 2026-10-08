@@ -5,7 +5,7 @@ import {
   apiLimiter,
   authLimiter,
   submissionLimiter
-} from "./middleware/rateLimiter.js";
+} from "./middleware/rateLimiter/rateLimiter.js";
 
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser"; ''
