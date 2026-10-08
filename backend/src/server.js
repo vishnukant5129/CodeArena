@@ -1,8 +1,14 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import {
+  apiLimiter,
+  authLimiter,
+  submissionLimiter
+} from "./middleware/rateLimiter.js";
+
 import dotenv from "dotenv";
-import cookieParser from "cookie-parser";
+import cookieParser from "cookie-parser"; ''
 
 import authRoutes from "./routes/authRoutes.js"
 import problemRoutes from "./routes/problemRoutes.js";
@@ -34,9 +40,9 @@ app.use(express.json());
 app.use(cookieParser());
 
 // Routes
-app.use("/api/auth", authRoutes);
-app.use("/api/problems", problemRoutes);
-app.use("/api/submissions", submissionRoutes);
+app.use("/api/auth", authLimiter, authRoutes);
+app.use("/api/problems", apiLimiter, problemRoutes);
+app.use("/api/submissions", submissionLimiter, submissionRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {
