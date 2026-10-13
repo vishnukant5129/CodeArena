@@ -3,7 +3,25 @@ import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 
+const requireString = (value, field) => {
+    if (typeof value !== "string" || value.trim().length === 0) {
+        const error = new Error(`Invalid ${field}`);
+        error.statusCode = 400;
+        throw error;
+    }
+
+    return value;
+};
+
+const normalizeEmail = (email) =>
+    requireString(email, "email").trim().toLowerCase();
+
 export const registerUser = async ({ username, email, password }) => {
+
+    username = requireString(username, "username").trim();
+    email = requireString(email, "email").trim().toLowerCase();
+    password = requireString(password, "password");
+
     // Check existing username
     const existingUsername = await User.findOne({ username });
 
@@ -37,6 +55,9 @@ export const registerUser = async ({ username, email, password }) => {
 
 export const loginUser = async ({ email, password }) => {
     // Find user and explicitly include password
+    email = normalizeEmail(email);
+    password = requireString(password, "password");
+
     const user = await User.findOne({ email }).select("+password");
 
     if (!user) {
@@ -79,6 +100,8 @@ export const loginUser = async ({ email, password }) => {
 };
 
 export const forgotPassword = async (email) => {
+    email = normalizeEmail(email);
+
     const user = await User.findOne({ email });
 
     // Security: email exist karta hai ya nahi,
@@ -106,6 +129,15 @@ export const forgotPassword = async (email) => {
 };
 
 export const resetPassword = async (token, newPassword) => {
+    token = requireString(token, "token");
+    newPassword = requireString(newPassword, "newPassword");
+
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+        const error = new Error("Invalid or expired reset token");
+        error.statusCode = 400;
+        throw error;
+    }
+
     const hashedToken = crypto
         .createHash("sha256")
         .update(token)
