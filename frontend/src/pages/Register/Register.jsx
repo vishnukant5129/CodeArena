@@ -50,7 +50,7 @@ const Register = () => {
             <Code2 className="w-7 h-7 stroke-[2.5]" />
           </div>
           <h2 className="text-2xl font-extrabold text-white tracking-tight">Create your account</h2>
-          <p className="text-xs text-gray-400 mt-1">Join Veetcode to practice C++ algorithms</p>
+          <p className="text-xs text-gray-400 mt-1">Join CodeArena to practice C++ algorithms</p>
         </div>
 
         {error && (

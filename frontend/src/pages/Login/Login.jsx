@@ -40,7 +40,7 @@ const Login = () => {
             <Code2 className="w-7 h-7 stroke-[2.5]" />
           </div>
           <h2 className="text-2xl font-extrabold text-white tracking-tight">Welcome back</h2>
-          <p className="text-xs text-gray-400 mt-1">Sign in to your Veetcode account</p>
+          <p className="text-xs text-gray-400 mt-1">Sign in to your CodeArena account</p>
         </div>
 
         {error && (

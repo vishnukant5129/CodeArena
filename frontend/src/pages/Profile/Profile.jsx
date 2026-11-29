@@ -111,7 +111,7 @@ const Profile = () => {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-gray-500" />
-                  Joined Veetcode
+                  Joined CodeArena
                 </span>
               </div>
             </div>

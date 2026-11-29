@@ -85,7 +85,7 @@ const SubmissionResult = ({ submission, onClose }) => {
               {config.title}
             </h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Judged synchronously by Veetcode sandbox engine
+              Judged synchronously by CodeArena sandbox engine
             </p>
           </div>
         </div>

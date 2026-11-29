@@ -1,7 +1,7 @@
 import React from "react";
 import { Code2 } from "lucide-react";
 
-const Loader = ({ message = "Loading Veetcode environment..." }) => {
+const Loader = ({ message = "Loading CodeArena environment..." }) => {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center">
       <div className="relative mb-6">
